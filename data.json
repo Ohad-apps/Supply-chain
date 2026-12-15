@@ -1,0 +1,44 @@
+{
+  "simulation": {"tick_interval_ms": 1000, "starting_budget": 250000, "currency": "USD", "max_orders": 12},
+  "warehouses": [
+    {"id": "WH-NORTH", "location": {"city": "Seattle", "x": 0.22, "y": 0.16}, "inventory_map": {"electronics": 120, "food": 240, "steel": 80}},
+    {"id": "WH-SOUTH", "location": {"city": "Austin", "x": 0.48, "y": 0.82}, "inventory_map": {"electronics": 60, "food": 180, "steel": 160}},
+    {"id": "WH-EAST", "location": {"city": "Newark", "x": 0.82, "y": 0.3}, "inventory_map": {"electronics": 200, "food": 90, "steel": 40}},
+    {"id": "WH-WEST", "location": {"city": "Reno", "x": 0.12, "y": 0.55}, "inventory_map": {"electronics": 45, "food": 300, "steel": 120}}
+  ],
+  "vehicles": [
+    {"id": "V-01", "status": "idle", "capacity": 40, "current_location": "WH-NORTH", "cargo": {}},
+    {"id": "V-02", "status": "idle", "capacity": 60, "current_location": "WH-SOUTH", "cargo": {}},
+    {"id": "V-03", "status": "en_route", "capacity": 35, "current_location": "WH-EAST", "cargo": {"electronics": 10}, "destination": "WH-WEST", "distance": 4}
+  ],
+  "orders": [
+    {"id": "ORD-1001", "client_id": "CL-88", "items": {"electronics": 12}, "priority": "high", "deadline": 14, "status": "pending", "destination": "WH-WEST"},
+    {"id": "ORD-1002", "client_id": "CL-42", "items": {"food": 30}, "priority": "normal", "deadline": 22, "status": "assigned", "destination": "WH-NORTH"},
+    {"id": "ORD-1003", "client_id": "CL-07", "items": {"steel": 20}, "priority": "critical", "deadline": 9, "status": "in_transit", "destination": "WH-EAST"}
+  ],
+  "clients": [
+    {"id": "CL-88", "name": "Northwind Retail"},
+    {"id": "CL-42", "name": "Bluebird Foods"},
+    {"id": "CL-07", "name": "Ironclad Build"}
+  ],
+  "agent_tools": [
+    {"name": "check_inventory", "args": {"warehouse_id": "WH-NORTH", "sku": "electronics"}},
+    {"name": "order_from_supplier", "args": {"sku": "steel", "quantity": 50, "supplier": "SUP-ATLAS"}},
+    {"name": "dispatch_vehicle", "args": {"vehicle_id": "V-01", "order_id": "ORD-1001"}},
+    {"name": "notify_client", "args": {"client_id": "CL-88", "message": "Shipment dispatched"}},
+    {"name": "query_db", "args": {"table": "orders", "filter": {"status": "pending"}}}
+  ],
+  "api": {
+    "base_url": "/api",
+    "websocket": "/ws",
+    "endpoints": [
+      {"method": "GET", "path": "/api/state", "description": "Current WorldState snapshot"},
+      {"method": "GET", "path": "/api/orders", "description": "List active orders"},
+      {"method": "GET", "path": "/api/warehouses", "description": "List warehouses and inventory"},
+      {"method": "POST", "path": "/api/sim/start", "description": "Start the tick loop"},
+      {"method": "POST", "path": "/api/sim/pause", "description": "Pause the tick loop"},
+      {"method": "POST", "path": "/api/sim/step", "description": "Advance exactly one tick"},
+      {"method": "POST", "path": "/api/sim/reset", "description": "Reset to the initial world"}
+    ]
+  }
+}
